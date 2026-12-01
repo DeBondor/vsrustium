@@ -25,10 +25,13 @@ runs:
       with:
         toolchain: stable
     # Saved on failure too: the Windows and Linux tests are red today and would otherwise rebuild from scratch each run.
+    # Saved from main only, as longbridge/gpui-component's CI does: five jobs' Rust and upstream caches pass the 10 GB
+    # repository limit, and a pull request's caches, scoped to its ref, would evict main's.
     - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       with:
         workspaces: native
         cache-on-failure: true
+        save-if: ${{ github.ref == 'refs/heads/main' }}
     # port/patches apply in build-exthost, after this cache, so the key has only what the install and compile read.
     - id: upstream
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -48,7 +51,7 @@ runs:
         VSCODE_SKIP_NODE_VERSION_CHECK=1 npx -y pnpm@12.16.0 install
         npx -y pnpm@12.16.0 run compile
     # Saved here, not in a post step, so a failing test run later in the job still keeps it.
-    - if: steps.upstream.outputs.cache-hit != 'true'
+    - if: steps.upstream.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: upstream
