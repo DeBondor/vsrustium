@@ -41,9 +41,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # app's build.rs renders the Dock icons with Xcode 26's ictool.
           - os: macos
             arch: arm64
-            runner: macos-15
+            runner: macos-26
           # Expected red until M23 Linux closes its test gaps (port/ledger.md).
           - os: linux
             arch: x64
