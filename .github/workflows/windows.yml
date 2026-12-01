@@ -20,8 +20,12 @@ jobs:
         include:
           - arch: x64
             runner: windows-latest
+            zig: zig-x86_64-windows-0.17.1
+            zig_sha256: b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e
           - arch: arm64
             runner: windows-11-arm
+            zig: zig-aarch64-windows-0.17.1
+            zig_sha256: 4789895bdb1e312a2ea73b2a7c0a0cc8d2ab62ba6976e834a7c54cf443377c15
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
@@ -39,6 +43,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: stable
+      - name: Zig 0.17.1
+        # Builds libghostty-vt (native/crates/ghostty_vt/build.rs).
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/zig.zip" "https://ziglang.org/download/0.17.1/${{ matrix.zig }}.zip"
+          echo "${{ matrix.zig_sha256 }}  $RUNNER_TEMP/zig.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/zig.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/${{ matrix.zig }}" >> "$GITHUB_PATH"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: native
